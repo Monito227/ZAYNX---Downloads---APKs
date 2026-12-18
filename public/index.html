@@ -74,15 +74,15 @@ footer{text-align:center;color:#5f7568;font-size:13px;margin-top:40px;line-heigh
 <header class="top">
 <a class="logo" href="/" aria-label="ZAYNX inicio">
 <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 92,28 92,72 50,94 8,72 8,28" fill="none" stroke="#00e676" stroke-width="8"/><circle cx="50" cy="50" r="12" fill="#00e676"/></svg>
-<span>ZAYNX<span class="sub">STORE</span></span>
+<span>ZAYNX<span class="sub">STORE</span></span></a>
 <nav id="nav"></nav>
 </header>
 <main id="app"></main>
-<footer>ZAYNX Downloads — Explore the Digital World<br>Publica y descarga solo archivos propios o con autorización de redistribución.<br><span id="yr"></span></footer>
+<footer>ZAYNX Store — Explore the Digital World<br>Publica y descarga solo archivos propios o con autorización de redistribución.<br><span id="yr"></span></footer>
 </div>
 <script>
 const app=document.getElementById('app'), nav=document.getElementById('nav');
-document.getElementById('yr').textContent='© '+new Date().getFullYear()+' ZAYNX Downloads';
+document.getElementById('yr').textContent='© '+new Date().getFullYear()+' ZAYNX Store';
 function E(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
 function C(n){n.textContent=''}
 async function api(m,p,d){const o={method:m,headers:{'Content-Type':'application/json'}};if(d!=null)o.body=JSON.stringify(d);const r=await fetch(p,o);let j={};try{j=await r.json()}catch(e){} if(!r.ok)throw new Error(j.error||'Algo salió mal.');return j}
@@ -198,7 +198,7 @@ async function postView(id){
  b.appendChild(E('h2',null,p.title));
  if(p.description){const de=E('p',null,p.description); de.style.whiteSpace='pre-wrap'; b.appendChild(de)}
  const meta=E('div','meta'); meta.appendChild(E('span','chip',p.category)); if(p.format)meta.appendChild(E('span','chip grey',p.format)); if(p.featured)meta.appendChild(E('span','chip','⭐ Destacado')); b.appendChild(meta);
- [['Categoría',p.category],['Versión',p.version],['Tamaño',p.size||p.file_size],['Plataforma',p.platform],['Publicado',fmtDate(p.created_at)],['Descargas',String(p.downloads)]].forEach(([k,v])=>{if(v){const r=E('div','kv'); r.append(E('span',null,k),E('strong',null,String(v))); b.appendChild(r)}});
+ [['Categoría',p.category],['Versión',p.version],['Tamaño',p.size||p.file_size],['Plataforma',p.platform],['Publicado',fmtDate(p.created_at)],['Subido por',p.uploaded_by],['Descargas',String(p.downloads)]].forEach(([k,v])=>{if(v){const r=E('div','kv'); r.append(E('span',null,k),E('strong',null,String(v))); b.appendChild(r)}});
  const err=E('div');
  const isExt=!!(p.external_url&&p.external_url.trim()); const dl=E('button','btn btn-n',(isExt?'⬇ Descargar (MediaFire)':'⬇ Descargar')+(p.size?' ('+p.size+')':'')); dl.style.width='100%'; dl.style.marginTop='16px';
  if(!p.file_path&&!isExt)dl.disabled=true;
@@ -211,7 +211,7 @@ async function postView(id){
  if(d.related&&d.related.length){app.appendChild(E('h2','sec','Archivos relacionados')); const g=E('div','grid'); d.related.forEach(x=>g.appendChild(postCard(x))); app.appendChild(g)}
 }
 const PAGES={
- acerca:['Acerca de ZAYNX','ZAYNX Downloads (“Explore the Digital World”) es una biblioteca digital para descubrir y descargar aplicaciones, juegos, programas, recursos de Roblox Studio y documentos. Publicamos solo contenido propio o con autorización de redistribución.'],
+ acerca:['Acerca de ZAYNX','ZAYNX Store (“Explore the Digital World”) es una biblioteca digital para descubrir y descargar aplicaciones, juegos, programas, recursos de Roblox Studio y documentos. Publicamos solo contenido propio o con autorización de redistribución.'],
  contacto:['Contacto','Escríbenos a soporte@zaynx.example o usa la sección “Reportar archivo” en la ficha de cada publicación.'],
  privacidad:['Política de privacidad','Guardamos estadísticas básicas de descarga (conteos). No pedimos cuentas a los visitantes. Los administradores usan sesión segura con cookie HttpOnly.'],
  terminos:['Términos de uso','Descarga solo archivos que tengas derecho a usar. Respeta las licencias de cada archivo. El contenido para adultos (+18) está deshabilitado en esta versión.'],
@@ -231,13 +231,24 @@ async function adminView(){
    const f=E('form');
    f.appendChild(E('label','lbl','Usuario')); const u=E('input'); u.required=true; u.autocomplete='username'; f.appendChild(u);
    f.appendChild(E('label','lbl','Contraseña')); const pw=E('input'); pw.type='password'; pw.required=true; pw.minLength=8; pw.autocomplete='current-password'; f.appendChild(pw);
+   const emWrap=E('div'); emWrap.hidden=true;
+   emWrap.appendChild(E('label','lbl','Correo electrónico'));
+   const em=E('input'); em.type='email'; em.autocomplete='email'; em.placeholder='tu@correo.com'; emWrap.appendChild(em);
+   const sendc=E('button','btn btn-g','📧 Enviar código a mi correo'); sendc.type='button'; sendc.style.width='100%'; sendc.style.marginTop='8px';
+   sendc.onclick=async()=>{C(err);sendc.disabled=true;try{const r=await api('POST','/api/send-code',{email:em.value.trim()});err.appendChild(msg('✅ Código enviado a '+r.email+'. Vence en 10 minutos.',true))}catch(e){err.appendChild(msg(e.message))}finally{sendc.disabled=false}};
+   emWrap.appendChild(sendc);
+   emWrap.appendChild(E('label','lbl','Código de verificación (6 dígitos)'));
+   const cd=E('input'); cd.placeholder='123456'; cd.inputMode='numeric'; cd.maxLength=6; emWrap.appendChild(cd);
+   emWrap.appendChild(E('label','lbl','…o código de invitación (si te lo dio un administrador)'));
+   const inv=E('input'); inv.placeholder='ZX-XXXXXX'; emWrap.appendChild(inv);
+   f.appendChild(emWrap);
    const mode=E('button','btn btn-g','Crear administrador (primera vez)'); mode.type='button'; mode.style.width='100%'; mode.style.marginTop='10px';
    const btn=E('button','btn btn-n','Iniciar sesión'); btn.type='submit'; btn.style.width='100%'; btn.style.marginTop='14px';
    f.appendChild(btn); card.append(f,mode); app.appendChild(card);
    let create=false;
-   mode.onclick=()=>{create=!create; btn.textContent=create?'Crear administrador':'Iniciar sesión'; mode.textContent=create?'Ya tengo cuenta, iniciar sesión':'Crear administrador (primera vez)';};
+   mode.onclick=()=>{create=!create; emWrap.hidden=!create; btn.textContent=create?'Crear administrador':'Iniciar sesión'; mode.textContent=create?'Ya tengo cuenta, iniciar sesión':'Crear cuenta de administrador';};
    f.onsubmit=async(e)=>{e.preventDefault();C(err);btn.disabled=true;
-     try{ await api('POST',create?'/api/setup':'/api/login',{username:u.value,password:pw.value}); location.pathname='/admin'; }
+     try{ const payload={username:u.value,password:pw.value}; if(create){payload.email=em.value.trim(); payload.code=cd.value.trim(); payload.invite=inv.value.trim();} await api('POST',create?'/api/setup':'/api/login',payload); location.pathname='/admin'; }
      catch(er){err.appendChild(msg(er.message))} finally{btn.disabled=false}};
    return;
  }
@@ -284,6 +295,14 @@ async function adminView(){
    }catch(er){ferr.appendChild(msg(er.message))} finally{btn.disabled=false; setTimeout(()=>prog.hidden=true,600)}
  };
  formCard.appendChild(f); app.appendChild(formCard);
+ // invitaciones a nuevos admins
+ const invCard=E('div','panel');
+ invCard.appendChild(E('h3',null,'Invitar a otro administrador'));
+ invCard.appendChild(E('p','muted','Genera un código y dáselo a la persona que será admin. Ella lo usa al registrarse (no necesita tu contraseña). Cada código sirve una sola vez.'));
+ const invOut=E('div');
+ const invBtn=E('button','btn btn-n','Generar código de invitación');
+ invBtn.onclick=async()=>{C(invOut);try{const r=await api('POST','/api/admin/invite',{});invOut.appendChild(msg('Tu código (compártelo solo con esa persona): '+r.code,true))}catch(e){invOut.appendChild(msg(e.message))}};
+ invCard.append(invBtn,invOut); app.appendChild(invCard);
  // categorias
  const catCard=E('div','panel');
  catCard.appendChild(E('h3',null,'Categorías'));
