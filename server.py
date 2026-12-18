@@ -24,7 +24,8 @@ def pg_conn():
     global _pg
     if _pg is None:
         import psycopg
-        _pg=psycopg.connect(DATABASE_URL, autocommit=True)
+        from psycopg.rows import dict_row
+        _pg=psycopg.connect(DATABASE_URL, autocommit=True, row_factory=dict_row)
     return _pg
 
 class CursorWrap:
