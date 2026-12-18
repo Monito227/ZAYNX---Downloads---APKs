@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZAYNX Store — Explore the Digital World</title>
+<meta name="description" content="Biblioteca digital ZAYNX: aplicaciones, juegos, programas, recursos de Roblox Studio y documentos para descargar.">
+<meta property="og:type" content="website"><meta property="og:title" content="ZAYNX Store — Explore the Digital World">
+<meta property="og:description" content="Aplicaciones, juegos, programas y recursos digitales para explorar y descargar.">
+<meta name="theme-color" content="#00e676">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='50,6 92,28 92,72 50,94 8,72 8,28' fill='none' stroke='%2300e676' stroke-width='9'/><circle cx='50' cy='50' r='12' fill='%2300e676'/></svg>">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--neon:#00e676;--neon2:#00ffa3;--bg:#050807;--card:#111714;--line:#223028;--mut:#8aa393;--ink:#f2fff6}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 12% -10%,rgba(0,230,118,.22),transparent 60%),radial-gradient(800px 520px at 95% 0%,rgba(0,255,163,.12),transparent 55%),linear-gradient(180deg,#070b08,#050807);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.30;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:26px 26px}
+.wrap{max-width:1000px;margin:0 auto;padding:12px 12px 50px;position:relative}
+a{color:#8affb0}
+header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:8px 0 14px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:11px;font-weight:900;font-size:24px;text-decoration:none;color:var(--ink)}
+.logo .mark{width:38px;height:38px}
+.logo .sub{display:block;font-size:10px;letter-spacing:2.5px;color:var(--neon);font-weight:800}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+nav a,nav button{color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:10px 14px;border-radius:999px;border:1px solid transparent;background:transparent;cursor:pointer}
+nav a:hover,nav button:hover{border-color:var(--line);background:rgba(255,255,255,.05)}
+.searchbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;font-family:inherit;background:#0b100d;color:var(--ink)}
+textarea{min-height:110px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--neon);box-shadow:0 0 0 4px rgba(0,230,118,.16)}
+.btn{min-height:44px;padding:10px 16px;border-radius:14px;border:0;font-weight:900;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .15s,box-shadow .2s}
+.btn:active{transform:scale(.98)}
+.btn-n{background:linear-gradient(135deg,var(--neon),var(--neon2));color:#02150a;box-shadow:0 10px 28px rgba(0,230,118,.30)}
+.btn-n:hover{box-shadow:0 14px 36px rgba(0,230,118,.45)}
+.btn-g{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.55}
+.hero{text-align:center;padding:22px 8px 6px;animation:rise .6s ease both}
+.hero h1{font-size:clamp(26px,6vw,40px);line-height:1.08;margin:8px 0}
+.grad{background:linear-gradient(100deg,var(--neon),#baffd9,var(--neon2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:15px;max-width:600px;margin:6px auto;line-height:1.45}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}
+.stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:12px 18px;text-align:center}
+.stat b{display:block;font-size:22px;color:var(--neon)}
+.stat span{font-size:12px;color:var(--mut);letter-spacing:.5px}
+h2.sec{margin:22px 0 10px;font-size:20px}
+.grid{display:grid;gap:16px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:linear-gradient(180deg,#131a16,#0e1310);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.35);transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:rgba(0,230,118,.45)}
+.cover{height:110px;background:radial-gradient(500px 220px at 30% 0%,rgba(0,230,118,.35),transparent),#0d130f;display:flex;align-items:center;justify-content:center;font-size:52px}
+.cover img{width:100%;height:110px;object-fit:cover;display:block}
+.body{padding:12px}
+.body h3{margin:4px 0 4px;font-size:16px;line-height:1.25}
+.body p{color:var(--mut);margin:0 0 8px;font-size:13px;line-height:1.45}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(0,230,118,.12);border:1px solid rgba(0,230,118,.3);color:#8affb0}
+.chip.grey{background:rgba(255,255,255,.06);border-color:var(--line);color:var(--mut)}
+.cats{display:flex;gap:7px;flex-wrap:wrap}
+.cat{padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.cat.on{background:linear-gradient(135deg,var(--neon),var(--neon2));color:#02150a;border-color:transparent}
+.err{color:#fecaca;background:rgba(127,29,29,.35);border:1px solid rgba(248,113,113,.4);padding:13px 15px;border-radius:14px;margin:12px 0;line-height:1.45}
+.ok{color:#bbf7d0;background:rgba(20,83,45,.4);border:1px solid rgba(74,222,128,.4);padding:13px 15px;border-radius:14px;margin:12px 0}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);gap:12px}
+.kv span{color:var(--mut)}.kv strong{text-align:right}
+.panel{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:18px}
+label.lbl{display:block;font-weight:800;margin:14px 0 6px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+progress{width:100%;height:14px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;vertical-align:top}
+.mono{font-family:ui-monospace,monospace;word-break:break-all}
+footer{text-align:center;color:#5f7568;font-size:13px;margin-top:40px;line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style></head>
+<body><div class="wrap">
+<header class="top">
+<a class="logo" href="/" aria-label="ZAYNX inicio">
+<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 92,28 92,72 50,94 8,72 8,28" fill="none" stroke="#00e676" stroke-width="8"/><circle cx="50" cy="50" r="12" fill="#00e676"/></svg>
+<span>ZAYNX<span class="sub">STORE</span></span></a>
+<nav id="nav"></nav>
+</header>
+<main id="app"></main>
+<footer>ZAYNX Store — Explore the Digital World<br>Publica y descarga solo archivos propios o con autorización de redistribución.<br><span id="yr"></span></footer>
+</div>
+<script>
+const app=document.getElementById('app'), nav=document.getElementById('nav');
+document.getElementById('yr').textContent='© '+new Date().getFullYear()+' ZAYNX Store';
+function E(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+function C(n){n.textContent=''}
+async function api(m,p,d){const o={method:m,headers:{'Content-Type':'application/json'}};if(d!=null)o.body=JSON.stringify(d);const r=await fetch(p,o);let j={};try{j=await r.json()}catch(e){} if(!r.ok)throw new Error(j.error||'Algo salió mal.');return j}
+function msg(t,ok){const d=E('div',ok?'ok':'err',t);d.setAttribute('role','alert');return d}
+async function tryMe(){try{const r=await api('GET','/api/me');return r.admin}catch(e){return false}}
+function setNav(admin){
+ C(nav);
+ [['/', 'Inicio'],['/search','Buscar'],['/page/acerca','Acerca de']].forEach(([h,t])=>{const a=E('a',null,t);a.href=h;nav.appendChild(a)});
+ if(admin){const a=E('a',null,'⚙️ Admin');a.href='/admin';nav.appendChild(a);
+  const b=E('button',null,'Salir admin');b.onclick=async()=>{await api('POST','/api/logout',{});location.pathname='/'};nav.appendChild(b);}
+}
+function fmtDate(ts){try{return new Date(ts*1000).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
+function postCard(p){
+ const card=E('article','card');
+ const cov=E('div','cover');
+ if(p.cover){const im=E('img');im.src='/img/'+p.cover;im.alt=p.title;im.loading='lazy';cov.appendChild(im)}
+ else cov.textContent = p.category.toLowerCase().includes('juego')?'🎮':p.category.toLowerCase().includes('pdf')||p.category.toLowerCase().includes('document')?'📄':'📦';
+ card.appendChild(cov);
+ const b=E('div','body');
+ b.appendChild(E('h3',null,p.title));
+ b.appendChild(E('p',null,p.description||'Sin descripción.'));
+ const meta=E('div','meta');
+ meta.appendChild(E('span','chip',p.category));
+ if(p.format)meta.appendChild(E('span','chip grey',p.format));
+ if(p.size)meta.appendChild(E('span','chip grey',p.size));
+ meta.appendChild(E('span','chip grey','⬇ '+p.downloads));
+ b.appendChild(meta);
+ const a=E('a','btn btn-n','Ver y descargar'); a.href='/post/'+p.id; a.style.width='100%'; b.appendChild(a);
+ card.appendChild(b); return card;
+}
+async function home(){
+ C(app);
+ const hero=E('section','hero');
+ hero.appendChild(E('div','chip','✨ Explore the Digital World'));
+ const h=E('h1'); h.appendChild(document.createTextNode('Tu biblioteca ')); const g=E('span','grad','digital'); h.appendChild(g); h.appendChild(document.createTextNode(' sin límites')); hero.appendChild(h);
+ hero.appendChild(E('p',null,'Aplicaciones, juegos, programas, recursos de Roblox Studio y documentos. Busca, explora y descarga sin registrarte.'));
+ const sb=E('div','searchbar'); sb.style.justifyContent='center';
+ const inp=E('input'); inp.placeholder='Buscar apps, juegos, archivos…'; inp.style.maxWidth='520px';
+ const btn=E('button','btn btn-n','Buscar 🔍'); btn.onclick=()=>{location.pathname='/search?q='+encodeURIComponent(inp.value)};
+ inp.onkeydown=e=>{if(e.key==='Enter')btn.click()};
+ sb.append(inp,btn); hero.appendChild(sb); app.appendChild(hero);
+ try{
+  const st=await api('GET','/api/stats');
+  const stats=E('div','stats');
+  [[st.posts,'Publicaciones'],[st.downloads,'Descargas'],[st.categories,'Categorías']].forEach(([n,l])=>{const s=E('div','stat'); s.appendChild(E('b',null,String(n))); s.appendChild(E('span',null,l)); stats.appendChild(s)});
+  app.appendChild(stats);
+ }catch(e){}
+ try{
+  const cats=(await api('GET','/api/categories')).categories;
+  app.appendChild(E('h2','sec','Categorías'));
+  const cc=E('div','cats');
+  cats.forEach(c=>{const a=E('a','cat',c.name); a.href='/cat/'+encodeURIComponent(c.slug); cc.appendChild(a)});
+  app.appendChild(cc);
+ }catch(e){}
+ try{
+  const posts=(await api('GET','/api/posts?sort=downloads')).posts;
+  const feat=posts.filter(p=>p.featured);
+  if(feat.length){ app.appendChild(E('h2','sec','⭐ Destacados')); const g=E('div','grid'); feat.forEach(p=>g.appendChild(postCard(p))); app.appendChild(g); }
+  if(posts.length){ app.appendChild(E('h2','sec','🔥 Más descargados')); const g=E('div','grid'); posts.slice(0,6).forEach(p=>g.appendChild(postCard(p))); app.appendChild(g); }
+  app.appendChild(E('h2','sec','🆕 Últimas publicaciones'));
+  const rec=(await api('GET','/api/posts?sort=recent')).posts;
+  if(!rec.length)app.appendChild(E('p','muted','Todavía no hay publicaciones. Entra al panel de administrador (/admin) para subir la primera.'));
+  const g=E('div','grid'); rec.slice(0,9).forEach(p=>g.appendChild(postCard(p))); app.appendChild(g);
+ }catch(e){ app.appendChild(msg(e.message)) }
+}
+async function searchView(q0){
+ C(app);
+ app.appendChild(E('h2','sec','Buscar en ZAYNX'));
+ const card=E('div','panel');
+ const row=E('div','row');
+ const inp=E('input'); inp.placeholder='Nombre, descripción, formato…'; inp.value=q0||'';
+ const cat=E('select'); const c0=E('option',null,'Todas las categorías'); c0.value=''; cat.appendChild(c0);
+ const sort=E('select'); [['recent','Más recientes'],['downloads','Más descargados'],['alpha','A–Z']].forEach(([v,t])=>{const o=E('option',null,t);o.value=v;sort.appendChild(o)});
+ let cats=[]; try{cats=(await api('GET','/api/categories')).categories; cats.forEach(c=>{const o=E('option',null,c.name);o.value=c.name;cat.appendChild(o)})}catch(e){}
+ row.append(inp,cat,sort); card.appendChild(row);
+ const btn=E('button','btn btn-n','Buscar'); btn.style.marginTop='12px'; btn.style.width='100%'; card.appendChild(btn);
+ const res=E('div'); card.appendChild(res); app.appendChild(card);
+ async function run(){
+   C(res); res.appendChild(E('p','muted','Buscando…'));
+   try{
+     const q=encodeURIComponent(inp.value), c=encodeURIComponent(cat.value), s=encodeURIComponent(sort.value);
+     const posts=(await api('GET',`/api/posts?q=${q}&cat=${c}&sort=${s}`)).posts;
+     C(res);
+     if(!posts.length){res.appendChild(E('p','muted','Sin resultados. Prueba con otra palabra o categoría.'));return}
+     const g=E('div','grid'); g.style.marginTop='16px'; posts.forEach(p=>g.appendChild(postCard(p))); res.appendChild(g);
+   }catch(e){C(res);res.appendChild(msg(e.message))}
+ }
+ btn.onclick=run; inp.onkeydown=e=>{if(e.key==='Enter')run()};
+ run();
+}
+async function catView(slug){
+ C(app);
+ let cats=[]; try{cats=(await api('GET','/api/categories')).categories}catch(e){}
+ const cat=cats.find(c=>c.slug===slug);
+ app.appendChild(E('h2','sec',cat?cat.name:'Categoría'));
+ try{
+   const posts=(await api('GET','/api/posts?cat='+encodeURIComponent(cat?cat.name:slug))).posts;
+   if(!posts.length)app.appendChild(E('p','muted','Todavía no hay archivos en esta categoría.'));
+   const g=E('div','grid'); posts.forEach(p=>g.appendChild(postCard(p))); app.appendChild(g);
+ }catch(e){app.appendChild(msg(e.message))}
+}
+async function postView(id){
+ C(app); app.appendChild(E('p','muted','Cargando…'));
+ let d; try{d=await api('GET','/api/posts/'+id)}catch(e){C(app);app.appendChild(msg(e.message));return}
+ const p=d.post; C(app);
+ const back=E('a','btn btn-g','← Volver'); back.href='/'; app.appendChild(back);
+ const card=E('div','card'); card.style.marginTop='16px';
+ const cov=E('div','cover'); cov.style.height='170px';
+ if(p.cover){const im=E('img');im.src='/img/'+p.cover;im.alt=p.title;im.style.height='170px';cov.appendChild(im)}
+ else cov.textContent='📦';
+ card.appendChild(cov);
+ const b=E('div','body'); b.style.padding='22px';
+ b.appendChild(E('h2',null,p.title));
+ if(p.description){const de=E('p',null,p.description); de.style.whiteSpace='pre-wrap'; b.appendChild(de)}
+ const meta=E('div','meta'); meta.appendChild(E('span','chip',p.category)); if(p.format)meta.appendChild(E('span','chip grey',p.format)); if(p.featured)meta.appendChild(E('span','chip','⭐ Destacado')); b.appendChild(meta);
+ [['Categoría',p.category],['Versión',p.version],['Tamaño',p.size||p.file_size],['Plataforma',p.platform],['Publicado',fmtDate(p.created_at)],['Subido por',p.uploaded_by],['Descargas',String(p.downloads)]].forEach(([k,v])=>{if(v){const r=E('div','kv'); r.append(E('span',null,k),E('strong',null,String(v))); b.appendChild(r)}});
+ const err=E('div');
+ const isExt=!!(p.external_url&&p.external_url.trim()); const dl=E('button','btn btn-n',(isExt?'⬇ Descargar (MediaFire)':'⬇ Descargar')+(p.size?' ('+p.size+')':'')); dl.style.width='100%'; dl.style.marginTop='16px';
+ if(!p.file_path&&!isExt)dl.disabled=true;
+ dl.onclick=async()=>{dl.disabled=true;dl.textContent='Preparando descarga…';C(err);
+   try{const r=await api('POST','/api/download/'+p.id,{}); if(r.external){window.open(r.url,'_blank')}else{const a=E('a'); a.href=r.url; a.download=p.file_name||''; document.body.appendChild(a); a.click(); a.remove();} dl.textContent='✅ Descarga iniciada';}
+   catch(e){err.appendChild(msg(e.message));dl.disabled=false;dl.textContent='⬇ Descargar'}};
+ b.append(err,dl);
+ if(!p.file_path&&!isExt)b.appendChild(E('p','small muted','Este archivo aún no tiene descarga disponible.'));
+ card.appendChild(b); app.appendChild(card);
+ if(d.related&&d.related.length){app.appendChild(E('h2','sec','Archivos relacionados')); const g=E('div','grid'); d.related.forEach(x=>g.appendChild(postCard(x))); app.appendChild(g)}
+}
+const PAGES={
+ acerca:['Acerca de ZAYNX','ZAYNX Store (“Explore the Digital World”) es una biblioteca digital para descubrir y descargar aplicaciones, juegos, programas, recursos de Roblox Studio y documentos. Publicamos solo contenido propio o con autorización de redistribución.'],
+ contacto:['Contacto','Escríbenos a soporte@zaynx.example o usa la sección “Reportar archivo” en la ficha de cada publicación.'],
+ privacidad:['Política de privacidad','Guardamos estadísticas básicas de descarga (conteos). No pedimos cuentas a los visitantes. Los administradores usan sesión segura con cookie HttpOnly.'],
+ terminos:['Términos de uso','Descarga solo archivos que tengas derecho a usar. Respeta las licencias de cada archivo. El contenido para adultos (+18) está deshabilitado en esta versión.'],
+ derechos:['Derechos de autor / DMCA','Si eres titular de derechos y quieres retirar un archivo, contáctanos con el enlace de la publicación. Retiraremos el contenido que no tenga autorización.']
+};
+function pageView(key){C(app); const p=PAGES[key]||PAGES.acerca; app.appendChild(E('h2','sec',p[0])); const c=E('div','panel'); c.appendChild(E('p','muted',p[1])); app.appendChild(c)}
+async function adminView(){
+ const isAdm=await tryMe(); setNav(isAdm);
+ if(!isAdm){
+   C(app);
+   let hasAdmin=true;
+   // intentamos saber si ya hay admin probando setup: si hay, login; si no, setup
+   const card=E('div','panel'); card.style.maxWidth='520px'; card.style.margin='24px auto';
+   card.appendChild(E('h2',null,'Panel de administrador'));
+   card.appendChild(E('p','muted','Acceso restringido. Solo el administrador de ZAYNX puede entrar.'));
+   const err=E('div'); card.appendChild(err);
+   const f=E('form');
+   f.appendChild(E('label','lbl','Usuario')); const u=E('input'); u.required=true; u.autocomplete='username'; f.appendChild(u);
+   f.appendChild(E('label','lbl','Contraseña')); const pw=E('input'); pw.type='password'; pw.required=true; pw.minLength=8; pw.autocomplete='current-password'; f.appendChild(pw);
+   const emWrap=E('div'); emWrap.hidden=true;
+   emWrap.appendChild(E('label','lbl','Correo electrónico'));
+   const em=E('input'); em.type='email'; em.autocomplete='email'; em.placeholder='tu@correo.com'; emWrap.appendChild(em);
+   const sendc=E('button','btn btn-g','📧 Enviar código a mi correo'); sendc.type='button'; sendc.style.width='100%'; sendc.style.marginTop='8px';
+   sendc.onclick=async()=>{C(err);sendc.disabled=true;try{const r=await api('POST','/api/send-code',{email:em.value.trim()});err.appendChild(msg('✅ Código enviado a '+r.email+'. Vence en 10 minutos.',true))}catch(e){err.appendChild(msg(e.message))}finally{sendc.disabled=false}};
+   emWrap.appendChild(sendc);
+   emWrap.appendChild(E('label','lbl','Código de verificación (6 dígitos)'));
+   const cd=E('input'); cd.placeholder='123456'; cd.inputMode='numeric'; cd.maxLength=6; emWrap.appendChild(cd);
+   emWrap.appendChild(E('label','lbl','…o código de invitación (si te lo dio un administrador)'));
+   const inv=E('input'); inv.placeholder='ZX-XXXXXX'; emWrap.appendChild(inv);
+   f.appendChild(emWrap);
+   const mode=E('button','btn btn-g','Crear administrador (primera vez)'); mode.type='button'; mode.style.width='100%'; mode.style.marginTop='10px';
+   const btn=E('button','btn btn-n','Iniciar sesión'); btn.type='submit'; btn.style.width='100%'; btn.style.marginTop='14px';
+   f.appendChild(btn); card.append(f,mode); app.appendChild(card);
+   let create=false;
+   mode.onclick=()=>{create=!create; emWrap.hidden=!create; btn.textContent=create?'Crear administrador':'Iniciar sesión'; mode.textContent=create?'Ya tengo cuenta, iniciar sesión':'Crear cuenta de administrador';};
+   f.onsubmit=async(e)=>{e.preventDefault();C(err);btn.disabled=true;
+     try{ const payload={username:u.value,password:pw.value}; if(create){payload.email=em.value.trim(); payload.code=cd.value.trim(); payload.invite=inv.value.trim();} await api('POST',create?'/api/setup':'/api/login',payload); location.pathname='/admin'; }
+     catch(er){err.appendChild(msg(er.message))} finally{btn.disabled=false}};
+   return;
+ }
+ C(app);
+ app.appendChild(E('h2','sec','⚙️ Panel de administrador'));
+ let stats={}; try{stats=await api('GET','/api/stats')}catch(e){}
+ const srow=E('div','stats'); srow.style.justifyContent='flex-start';
+ [[stats.posts,'Publicaciones'],[stats.downloads,'Descargas'],[stats.categories,'Categorías']].forEach(([n,l])=>{const s=E('div','stat');s.appendChild(E('b',null,String(n||0)));s.appendChild(E('span',null,l));srow.appendChild(s)});
+ app.appendChild(srow);
+ // crear publicacion
+ const formCard=E('div','panel');
+ formCard.appendChild(E('h3',null,'Nueva publicación'));
+ const ferr=E('div'); formCard.appendChild(ferr);
+ const f=E('form');
+ let cats=[]; try{cats=(await api('GET','/api/categories')).categories}catch(e){}
+ function field(label,input){f.appendChild(E('label','lbl',label)); f.appendChild(input); return input}
+ const title=field('Título *',E('input')); title.required=true;
+ const catSel=E('select'); cats.forEach(c=>{const o=E('option',null,c.name);o.value=c.name;catSel.appendChild(o)}); field('Categoría',catSel);
+ const desc=field('Descripción',E('textarea'));
+ const ver=field('Versión',E('input')); const size=field('Tamaño (opcional, se calcula al subir)',E('input'));
+ const fmt=field('Formato',E('input')); fmt.placeholder='APK, ZIP, PDF…';
+ const pla=field('Plataforma',E('input')); pla.placeholder='Android, Windows, Roblox Studio…';
+ const ext=field('🔗 Enlace externo de descarga (MediaFire, Drive…) — recomendado para archivos grandes',E('input')); ext.placeholder='https://www.mediafire.com/file/…'; ext.type='url';
+ const feat=E('label','lbl'); const fc=E('input'); fc.type='checkbox'; fc.style.width='auto'; fc.style.minHeight='auto'; feat.append(fc,document.createTextNode(' Marcar como destacado')); f.appendChild(feat);
+ const st=E('select'); [['published','Publicar'],['draft','Guardar borrador']].forEach(([v,t])=>{const o=E('option',null,t);o.value=v;st.appendChild(o)}); field('Estado',st);
+ const fileI=field('Archivo para descargar',E('input')); fileI.type='file';
+ const covI=field('Imagen de portada (opcional)',E('input')); covI.type='file'; covI.accept='image/*';
+ const prog=E('progress'); prog.value=0; prog.max=100; prog.hidden=true; f.appendChild(prog);
+ const btn=E('button','btn btn-n','Crear publicación'); btn.type='submit'; btn.style.marginTop='14px'; f.appendChild(btn);
+ f.onsubmit=async(e)=>{e.preventDefault();C(ferr);btn.disabled=true;prog.hidden=false;
+   const fd=new FormData(); fd.append('title',title.value.trim()); fd.append('category',catSel.value); fd.append('description',desc.value);
+   fd.append('version',ver.value); fd.append('size',size.value); fd.append('format',fmt.value); fd.append('platform',pla.value);
+   fd.append('featured',fc.checked?'1':'0'); fd.append('status',st.value); fd.append('external_url',ext.value.trim());
+   if(fileI.files[0])fd.append('file',fileI.files[0]); if(covI.files[0])fd.append('cover',covI.files[0]);
+   try{
+     await new Promise((res,rej)=>{
+       const xhr=new XMLHttpRequest(); xhr.open('POST','/api/admin/posts');
+       xhr.upload.onprogress=ev=>{if(ev.lengthComputable)prog.value=Math.round(ev.loaded/ev.total*100)};
+       xhr.onload=()=>{prog.value=100; if(xhr.status>=200&&xhr.status<300)res(); else{try{rej(new Error(JSON.parse(xhr.responseText).error))}catch(_){rej(new Error('Error al subir'))}}};
+       xhr.onerror=()=>rej(new Error('Error de red al subir'));
+       xhr.send(fd);
+     });
+     ferr.appendChild(msg('✅ Publicación creada.',true)); f.reset(); loadPosts();
+   }catch(er){ferr.appendChild(msg(er.message))} finally{btn.disabled=false; setTimeout(()=>prog.hidden=true,600)}
+ };
+ formCard.appendChild(f); app.appendChild(formCard);
+ // invitaciones a nuevos admins
+ const invCard=E('div','panel');
+ invCard.appendChild(E('h3',null,'Invitar a otro administrador'));
+ invCard.appendChild(E('p','muted','Genera un código y dáselo a la persona que será admin. Ella lo usa al registrarse (no necesita tu contraseña). Cada código sirve una sola vez.'));
+ const invOut=E('div');
+ const invBtn=E('button','btn btn-n','Generar código de invitación');
+ invBtn.onclick=async()=>{C(invOut);try{const r=await api('POST','/api/admin/invite',{});invOut.appendChild(msg('Tu código (compártelo solo con esa persona): '+r.code,true))}catch(e){invOut.appendChild(msg(e.message))}};
+ invCard.append(invBtn,invOut); app.appendChild(invCard);
+ // categorias
+ const catCard=E('div','panel');
+ catCard.appendChild(E('h3',null,'Categorías'));
+ const cerr=E('div'); catCard.appendChild(cerr);
+ const crow=E('div','row'); const cin=E('input'); cin.placeholder='Nueva categoría';
+ const cbtn=E('button','btn btn-n','Añadir'); cbtn.onclick=async()=>{C(cerr);try{await api('POST','/api/admin/categories',{name:cin.value.trim()});cin.value='';loadCats()}catch(e){cerr.appendChild(msg(e.message))}};
+ crow.append(cin,cbtn); catCard.appendChild(crow);
+ const clist=E('div'); catCard.appendChild(clist); app.appendChild(catCard);
+ async function loadCats(){
+   C(clist);
+   try{const cs=(await api('GET','/api/categories')).categories;
+     cs.forEach(c=>{const r=E('div','kv'); const del=E('button','btn btn-g','Eliminar'); del.style.padding='6px 12px'; del.style.minHeight='40px';
+       del.onclick=async()=>{if(del.textContent!=='¿Seguro? Toca de nuevo'){del.textContent='¿Seguro? Toca de nuevo';return} await api('DELETE','/api/admin/categories/'+c.id); loadCats();};
+       r.append(E('span',null,c.name),del); clist.appendChild(r)});
+   }catch(e){clist.appendChild(msg(e.message))}
+ }
+ // lista de posts
+ const listCard=E('div','panel');
+ listCard.appendChild(E('h3',null,'Publicaciones'));
+ const lerr=E('div'); listCard.appendChild(lerr);
+ const lbox=E('div'); listCard.appendChild(lbox); app.appendChild(listCard);
+ async function loadPosts(){
+   C(lbox);
+   try{
+     const posts=(await api('GET','/api/admin/posts')).posts;
+     if(!posts.length){lbox.appendChild(E('p','muted','Todavía no hay publicaciones.'));return}
+     const wrap=E('div'); wrap.style.overflowX='auto';
+     const tb=E('table'); const hr=E('tr'); ['Título','Categoría','Estado','⬇','Acciones'].forEach(h=>hr.appendChild(E('th',null,h))); tb.appendChild(hr);
+     posts.forEach(p=>{
+       const tr=E('tr');
+       tr.append(E('td',null,p.title+(p.featured?' ⭐':'')),E('td',null,p.category),E('td',null,p.status),E('td',null,String(p.downloads)));
+       const td=E('td'); td.style.display='flex'; td.style.gap='6px'; td.style.flexWrap='wrap';
+       const pub=E('button','btn btn-g',p.status==='published'?'Borrador':'Publicar'); pub.style.padding='6px 12px'; pub.style.minHeight='40px';
+       pub.onclick=async()=>{const fd=new FormData(); fd.append('status',p.status==='published'?'draft':'published');
+         const r=await fetch('/api/admin/posts/'+p.id,{method:'PUT',body:fd}); if(!r.ok)throw new Error('Error'); loadPosts();};
+       const del=E('button','btn btn-g','Eliminar'); del.style.padding='6px 12px'; del.style.minHeight='40px';
+       del.onclick=async()=>{if(del.textContent!=='¿Seguro? Toca de nuevo'){del.textContent='¿Seguro? Toca de nuevo';return}
+         try{await api('DELETE','/api/admin/posts/'+p.id); loadPosts()}catch(e){lerr.appendChild(msg(e.message))}};
+       const ver2=E('a','btn btn-g','Ver'); ver2.href='/post/'+p.id; ver2.style.padding='6px 12px'; ver2.style.minHeight='40px';
+       const ed=E('button','btn btn-g','✏️ Editar'); ed.style.padding='6px 12px'; ed.style.minHeight='40px';
+       ed.onclick=()=>startEdit(p);
+       td.append(pub,ed,ver2,del); tr.appendChild(td); tb.appendChild(tr);
+     });
+     wrap.appendChild(tb); lbox.appendChild(wrap);
+   }catch(e){lbox.appendChild(msg(e.message))}
+ }
+ 
+ // Editar publicación existente (reutiliza los mismos campos del formulario)
+ function startEdit(p){
+   title.value=p.title||''; catSel.value=p.category||''; desc.value=p.description||'';
+   ver.value=p.version||''; size.value=p.size||''; fmt.value=p.format||''; pla.value=p.platform||'';
+   ext.value=p.external_url||''; fc.checked=!!p.featured; st.value=p.status||'published';
+   btn.textContent='Guardar cambios';
+   formCard.scrollIntoView({behavior:'smooth'});
+   f.onsubmit=async(e)=>{e.preventDefault();C(ferr);btn.disabled=true;prog.hidden=false;
+     const fd=new FormData(); fd.append('title',title.value.trim()); fd.append('category',catSel.value); fd.append('description',desc.value);
+     fd.append('version',ver.value); fd.append('size',size.value); fd.append('format',fmt.value); fd.append('platform',pla.value);
+     fd.append('featured',fc.checked?'1':'0'); fd.append('status',st.value); fd.append('external_url',ext.value.trim());
+     if(fileI.files[0])fd.append('file',fileI.files[0]); if(covI.files[0])fd.append('cover',covI.files[0]);
+     try{
+       await new Promise((res,rej)=>{
+         const xhr=new XMLHttpRequest(); xhr.open('PUT','/api/admin/posts/'+p.id);
+         xhr.upload.onprogress=ev=>{if(ev.lengthComputable)prog.value=Math.round(ev.loaded/ev.total*100)};
+         xhr.onload=()=>{prog.value=100; if(xhr.status>=200&&xhr.status<300)res(); else{try{rej(new Error(JSON.parse(xhr.responseText).error))}catch(_){rej(new Error('Error al guardar'))}}};
+         xhr.onerror=()=>rej(new Error('Error de red al guardar'));
+         xhr.send(fd);
+       });
+       ferr.appendChild(msg('✅ Cambios guardados en "'+(p.title||'')+'".',true));
+       btn.textContent='Crear publicación'; fileI.value=''; covI.value=''; loadPosts();
+     }catch(er){ferr.appendChild(msg(er.message))} finally{btn.disabled=false; setTimeout(()=>prog.hidden=true,600)}
+   };
+ }
+ loadCats(); loadPosts();
+}
+async function start(){
+ const isAdm=await tryMe(); setNav(isAdm);
+ const p=location.pathname;
+ const sp=new URLSearchParams(location.search);
+ if(p.startsWith('/post/'))postView(decodeURIComponent(p.slice(6)));
+ else if(p.startsWith('/cat/'))catView(decodeURIComponent(p.slice(5)));
+ else if(p==='/search')searchView(sp.get('q')||'');
+ else if(p.startsWith('/page/'))pageView(p.slice(6));
+ else if(p==='/admin')adminView();
+ else home();
+}
+start();
+</script></body></html>
