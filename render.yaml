@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: zaynx-downloads
+    runtime: python
+    startCommand: "python3 server.py"
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: APP_DB
+        value: /tmp/zaynx.db
+      - key: MAX_FILE_MB
+        value: "200"
