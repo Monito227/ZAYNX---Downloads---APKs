@@ -136,10 +136,16 @@ def init():
         if first:
             c.execute("UPDATE admins SET role='owner', perms=? WHERE id=?",('{"publish":1,"edit":1,"delete":1,"owndelete":1,"featured":1,"cats":1,"invite":1,"manage":1}',first['id']))
     except Exception: pass
-    for name in DEFAULT_CATS:
-        slug=re.sub(r'[^a-z0-9]+','-',name.lower()).strip('-')
-        try: c.execute("INSERT INTO categories(name,slug,created_at) VALUES(?,?,?)",(name,slug,int(time.time())))
-        except Exception: pass
+    # Categorías por defecto SOLO si la tabla está vacía (para respetar borrados del usuario en Postgres)
+    try:
+        _n=c.execute("SELECT COUNT(*) AS n FROM categories").fetchone()['n']
+    except Exception:
+        _n=0
+    if _n==0:
+        for name in DEFAULT_CATS:
+            slug=re.sub(r'[^a-z0-9]+','-',name.lower()).strip('-')
+            try: c.execute("INSERT INTO categories(name,slug,created_at) VALUES(?,?,?)",(name,slug,int(time.time())))
+            except Exception: pass
     if ADMIN_PASS:
         try:
             h,salt=hash_pw(ADMIN_PASS)
@@ -435,7 +441,10 @@ class H(BaseHTTPRequestHandler):
             if 'cover' in files:
                 fn,data=files['cover']; ext=fn.rsplit('.',1)[-1].lower() if '.' in fn else ''
                 if ext in IMG_EXT and len(data)<=10*1024*1024:
-                    cover=f"{uuid.uuid4().hex[:12]}.{ext}"; open(os.path.join(UPI,cover),'wb').write(data); vals['cover']=cover; vals['cover_data']=data
+                    cover=f"{uuid.uuid4().hex[:12]}.{ext}"
+                    try: open(os.path.join(UPI,cover),'wb').write(data)
+                    except Exception: pass
+                    vals['cover']=cover; vals['cover_data']=data
             if 'file' in files:
                 fn,data=files['file']; ext=fn.rsplit('.',1)[-1].lower() if '.' in fn else ''
                 if ext not in ALLOWED_EXT: c.close(); return self.send_json(400,{'error':f'Extensión no permitida: .{ext}'})
@@ -446,7 +455,13 @@ class H(BaseHTTPRequestHandler):
                 if not vals.get('size'): vals['size']=fmt_size(len(data))
             if vals:
                 sets=', '.join(f"{k}=?" for k in vals)
-                c.execute(f"UPDATE posts SET {sets}, updated_at=? WHERE id=?", list(vals.values())+[int(time.time()),pid])
+                try:
+                    c.execute(f"UPDATE posts SET {sets}, updated_at=? WHERE id=?", list(vals.values())+[int(time.time()),pid])
+                except Exception:
+                    # Si falló por la foto (BYTEA), guardar todo lo demás sin cover_data
+                    vals.pop('cover_data',None)
+                    sets=', '.join(f"{k}=?" for k in vals)
+                    c.execute(f"UPDATE posts SET {sets}, updated_at=? WHERE id=?", list(vals.values())+[int(time.time()),pid])
             c.commit(); c.close(); return self.send_json(200,{'ok':True})
         if self.command=='DELETE' and path.startswith('/api/admin/posts/'):
             if not self.can(_adm,'delete'):
