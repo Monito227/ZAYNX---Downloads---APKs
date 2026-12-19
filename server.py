@@ -285,7 +285,7 @@ class H(BaseHTTPRequestHandler):
             rows=c.execute("SELECT * FROM posts WHERE status='published' ORDER BY created_at DESC").fetchall()
             out=[]
             for r in rows:
-                d=dict(r)
+                d=dict(r); d.pop('cover_data',None)
                 if q and q.lower() not in (str(d.get('title',''))+' '+str(d.get('description',''))+' '+str(d.get('category',''))+' '+str(d.get('format',''))+' '+str(d.get('platform',''))).lower(): continue
                 if cat and d['category']!=cat: continue
                 out.append(d)
@@ -298,6 +298,8 @@ class H(BaseHTTPRequestHandler):
             r=c.execute("SELECT * FROM posts WHERE id=? AND status='published'",(pid,)).fetchone()
             if not r: c.close(); return self.send_json(404,{'error':'Publicación no encontrada.'})
             rel=c.execute("SELECT * FROM posts WHERE status='published' AND category=? AND id!=? ORDER BY downloads DESC LIMIT 4",(r['category'],pid)).fetchall()
+            r=dict(r); r.pop('cover_data',None)
+            for _x in rel: _x.pop('cover_data',None)
             c.close(); return self.send_json(200,{'post':r,'related':rel})
         if self.command=='GET' and path=='/api/categories':
             rows=c.execute("SELECT * FROM categories ORDER BY name").fetchall(); c.close()
@@ -385,8 +387,9 @@ class H(BaseHTTPRequestHandler):
             c.close(); return self.send_json(401,{'error':'Solo el administrador puede hacer esto. Inicia sesión en /admin.'})
         _adm=self.current_admin()
         if self.command=='GET' and path=='/api/admin/posts':
-            rows=c.execute("SELECT * FROM posts ORDER BY created_at DESC").fetchall(); c.close()
-            return self.send_json(200,{'posts':rows})
+            rows=c.execute("SELECT * FROM posts ORDER BY created_at DESC").fetchall()
+            for _x in rows: _x.pop('cover_data',None)
+            c.close(); return self.send_json(200,{'posts':rows})
         if self.command=='POST' and path=='/api/admin/posts':
             if not self.need(c,'publish',_adm): return
             n=int(self.headers.get('Content-Length') or 0)
