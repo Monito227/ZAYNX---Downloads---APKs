@@ -148,11 +148,11 @@ async function home(){
   const posts=(await api('GET','/api/posts?sort=downloads')).posts;
   const feat=posts.filter(p=>p.featured);
   if(feat.length){ app.appendChild(E('h2','sec','⭐ Destacados')); app.appendChild(E('p','hint','Desliza de lado ➡ para ver más')); const g=E('div','hscroll'); feat.forEach(p=>g.appendChild(postCard(p))); app.appendChild(g); }
-  if(posts.length){ app.appendChild(E('h2','sec','🔥 Más descargados')); const g=E('div','grid'); posts.slice(0,6).forEach(p=>g.appendChild(postCard(p))); app.appendChild(g); }
+  if(posts.length){ app.appendChild(E('h2','sec','🔥 Más descargados')); app.appendChild(E('p','hint','Desliza de lado ➡ para ver más')); const g=E('div','hscroll'); posts.slice(0,6).forEach(p=>g.appendChild(postCard(p))); app.appendChild(g); }
   app.appendChild(E('h2','sec','🆕 Últimas publicaciones'));
   const rec=(await api('GET','/api/posts?sort=recent')).posts;
   if(!rec.length)app.appendChild(E('p','muted','Todavía no hay publicaciones. Entra al panel de administrador (/admin) para subir la primera.'));
-  const g=E('div','grid'); rec.slice(0,9).forEach(p=>g.appendChild(postCard(p))); app.appendChild(g);
+  const g=E('div','hscroll'); rec.slice(0,9).forEach(p=>g.appendChild(postCard(p))); app.appendChild(g);
  }catch(e){ app.appendChild(msg(e.message)) }
 }
 async function searchView(q0){
@@ -174,7 +174,7 @@ async function searchView(q0){
      const posts=(await api('GET',`/api/posts?q=${q}&cat=${c}&sort=${s}`)).posts;
      C(res);
      if(!posts.length){res.appendChild(E('p','muted','Sin resultados. Prueba con otra palabra o categoría.'));return}
-     const g=E('div','grid'); g.style.marginTop='16px'; posts.forEach(p=>g.appendChild(postCard(p))); res.appendChild(g);
+     const g=E('div','hscroll'); g.style.marginTop='16px'; posts.forEach(p=>g.appendChild(postCard(p))); res.appendChild(g);
    }catch(e){C(res);res.appendChild(msg(e.message))}
  }
  btn.onclick=run; inp.onkeydown=e=>{if(e.key==='Enter')run()};
@@ -188,7 +188,7 @@ async function catView(slug){
  try{
    const posts=(await api('GET','/api/posts?cat='+encodeURIComponent(cat?cat.name:slug))).posts;
    if(!posts.length)app.appendChild(E('p','muted','Todavía no hay archivos en esta categoría.'));
-   const g=E('div','grid'); posts.forEach(p=>g.appendChild(postCard(p))); app.appendChild(g);
+   const g=E('div','hscroll'); posts.forEach(p=>g.appendChild(postCard(p))); app.appendChild(g);
  }catch(e){app.appendChild(msg(e.message))}
 }
 async function postView(id){
@@ -215,7 +215,7 @@ async function postView(id){
  b.append(err,dl);
  if(!p.file_path&&!isExt)b.appendChild(E('p','small muted','Este archivo aún no tiene descarga disponible.'));
  card.appendChild(b); app.appendChild(card);
- if(d.related&&d.related.length){app.appendChild(E('h2','sec','Archivos relacionados')); const g=E('div','grid'); d.related.forEach(x=>g.appendChild(postCard(x))); app.appendChild(g)}
+ if(d.related&&d.related.length){app.appendChild(E('h2','sec','Archivos relacionados')); const g=E('div','hscroll'); d.related.forEach(x=>g.appendChild(postCard(x))); app.appendChild(g)}
 }
 const PAGES={
  acerca:['Acerca de ZAYNX','ZAYNX Store (“Explore the Digital World”) es una biblioteca digital para descubrir y descargar aplicaciones, juegos, programas, recursos de Roblox Studio y documentos. Publicamos solo contenido propio o con autorización de redistribución.'],
