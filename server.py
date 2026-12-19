@@ -85,22 +85,22 @@ class DB:
 def db(): return DB()
 
 DDL_PG=[
-"""CREATE TABLE IF NOT EXISTS admins(id SERIAL PRIMARY KEY, username TEXT UNIQUE, email TEXT DEFAULT '', pw_hash TEXT, salt TEXT, created_at BIGINT)""",
+"""CREATE TABLE IF NOT EXISTS admins(id SERIAL PRIMARY KEY, username TEXT UNIQUE, email TEXT DEFAULT '', pw_hash TEXT, salt TEXT, created_at BIGINT, role TEXT DEFAULT 'admin', perms TEXT DEFAULT '{"publish":1,"edit":1,"delete":1,"cats":1,"invite":1}')""",
 """CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, admin_id INT, created_at BIGINT)""",
 """CREATE TABLE IF NOT EXISTS categories(id SERIAL PRIMARY KEY, name TEXT UNIQUE, slug TEXT UNIQUE, created_at BIGINT)""",
 """CREATE TABLE IF NOT EXISTS posts(id SERIAL PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, description TEXT DEFAULT '', version TEXT DEFAULT '', size TEXT DEFAULT '', format TEXT DEFAULT '', platform TEXT DEFAULT '', cover TEXT DEFAULT '', file_name TEXT DEFAULT '', file_path TEXT DEFAULT '', file_size BIGINT DEFAULT 0, downloads INT DEFAULT 0, featured INT DEFAULT 0, status TEXT DEFAULT 'published', external_url TEXT DEFAULT '', uploaded_by TEXT DEFAULT '', created_at BIGINT NOT NULL, updated_at BIGINT NOT NULL)""",
 """CREATE TABLE IF NOT EXISTS downloads(id SERIAL PRIMARY KEY, post_id INT, ip TEXT, ua TEXT, created_at BIGINT)""",
 """CREATE TABLE IF NOT EXISTS email_codes(email TEXT PRIMARY KEY, code_hash TEXT, salt TEXT, expires BIGINT, attempts INT DEFAULT 0)""",
-"""CREATE TABLE IF NOT EXISTS admin_invites(code_hash TEXT PRIMARY KEY, created_by INT, created_at BIGINT, used INT DEFAULT 0)""",
+"""CREATE TABLE IF NOT EXISTS admin_invites(code_hash TEXT PRIMARY KEY, created_by INT, created_at BIGINT, used INT DEFAULT 0, used_by TEXT DEFAULT '', used_at BIGINT DEFAULT 0)""",
 ]
 DDL_SQLITE=[
-"""CREATE TABLE IF NOT EXISTS admins(id INTEGER PRIMARY KEY, username TEXT UNIQUE, email TEXT DEFAULT '', pw_hash TEXT, salt TEXT, created_at INTEGER)""",
+"""CREATE TABLE IF NOT EXISTS admins(id INTEGER PRIMARY KEY, username TEXT UNIQUE, email TEXT DEFAULT '', pw_hash TEXT, salt TEXT, created_at INTEGER, role TEXT DEFAULT 'admin', perms TEXT DEFAULT '{"publish":1,"edit":1,"delete":1,"cats":1,"invite":1}')""",
 """CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, admin_id INTEGER, created_at INTEGER)""",
 """CREATE TABLE IF NOT EXISTS categories(id INTEGER PRIMARY KEY, name TEXT UNIQUE, slug TEXT UNIQUE, created_at INTEGER)""",
 """CREATE TABLE IF NOT EXISTS posts(id INTEGER PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, description TEXT DEFAULT '', version TEXT DEFAULT '', size TEXT DEFAULT '', format TEXT DEFAULT '', platform TEXT DEFAULT '', cover TEXT DEFAULT '', file_name TEXT DEFAULT '', file_path TEXT DEFAULT '', file_size INTEGER DEFAULT 0, downloads INTEGER DEFAULT 0, featured INTEGER DEFAULT 0, status TEXT DEFAULT 'published', external_url TEXT DEFAULT '', uploaded_by TEXT DEFAULT '', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)""",
 """CREATE TABLE IF NOT EXISTS downloads(id INTEGER PRIMARY KEY, post_id INTEGER, ip TEXT, ua TEXT, created_at INTEGER)""",
 """CREATE TABLE IF NOT EXISTS email_codes(email TEXT PRIMARY KEY, code_hash TEXT, salt TEXT, expires INTEGER, attempts INTEGER DEFAULT 0)""",
-"""CREATE TABLE IF NOT EXISTS admin_invites(code_hash TEXT PRIMARY KEY, created_by INTEGER, created_at INTEGER, used INTEGER DEFAULT 0)""",
+"""CREATE TABLE IF NOT EXISTS admin_invites(code_hash TEXT PRIMARY KEY, created_by INTEGER, created_at INTEGER, used INTEGER DEFAULT 0, used_by TEXT DEFAULT '', used_at INTEGER DEFAULT 0)""",
 ]
 
 def init():
@@ -109,6 +109,33 @@ def init():
     for stmt in (DDL_PG if USE_PG else DDL_SQLITE):
         try: c.execute(stmt)
         except Exception: pass
+    # Foto guardada DENTRO de la base: no se pierde al dormir Render
+    try:
+        if USE_PG:
+            c.execute("ALTER TABLE posts ADD COLUMN IF NOT EXISTS cover_data BYTEA")
+        else:
+            cols=[r['name'] for r in c.execute("PRAGMA table_info(posts)").fetchall()]
+            if 'cover_data' not in cols:
+                c.execute("ALTER TABLE posts ADD COLUMN cover_data BLOB")
+    except Exception: pass
+    # Migración v7: rol y permisos en admins, quién usó cada invitación
+    try:
+        if USE_PG:
+            c.execute("ALTER TABLE admins ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'admin'")
+            c.execute("ALTER TABLE admins ADD COLUMN IF NOT EXISTS perms TEXT DEFAULT '{\"publish\":1,\"edit\":1,\"delete\":1,\"cats\":1,\"invite\":1}'")
+            c.execute("ALTER TABLE admin_invites ADD COLUMN IF NOT EXISTS used_by TEXT DEFAULT ''")
+            c.execute("ALTER TABLE admin_invites ADD COLUMN IF NOT EXISTS used_at BIGINT DEFAULT 0")
+        else:
+            cols=[r['name'] for r in c.execute("PRAGMA table_info(admins)").fetchall()]
+            if 'role' not in cols: c.execute("ALTER TABLE admins ADD COLUMN role TEXT DEFAULT 'admin'")
+            if 'perms' not in cols: c.execute("ALTER TABLE admins ADD COLUMN perms TEXT DEFAULT '{\"publish\":1,\"edit\":1,\"delete\":1,\"cats\":1,\"invite\":1}'")
+            icols=[r['name'] for r in c.execute("PRAGMA table_info(admin_invites)").fetchall()]
+            if 'used_by' not in icols: c.execute("ALTER TABLE admin_invites ADD COLUMN used_by TEXT DEFAULT ''")
+            if 'used_at' not in icols: c.execute("ALTER TABLE admin_invites ADD COLUMN used_at INTEGER DEFAULT 0")
+        first=c.execute("SELECT id FROM admins ORDER BY created_at ASC, id ASC LIMIT 1").fetchone()
+        if first:
+            c.execute("UPDATE admins SET role='owner', perms=? WHERE id=?",('{"publish":1,"edit":1,"delete":1,"owndelete":1,"featured":1,"cats":1,"invite":1,"manage":1}',first['id']))
+    except Exception: pass
     for name in DEFAULT_CATS:
         slug=re.sub(r'[^a-z0-9]+','-',name.lower()).strip('-')
         try: c.execute("INSERT INTO categories(name,slug,created_at) VALUES(?,?,?)",(name,slug,int(time.time())))
@@ -175,9 +202,22 @@ class H(BaseHTTPRequestHandler):
     def current_admin(self):
         tok=self.session()
         if not tok: return None
-        c=db(); r=c.execute("SELECT a.id,a.username,a.email FROM sessions s JOIN admins a ON a.id=s.admin_id WHERE s.token=?",(tok,)).fetchone(); c.close()
+        c=db(); r=c.execute("SELECT a.id,a.username,a.email,a.role,a.perms,a.created_at FROM sessions s JOIN admins a ON a.id=s.admin_id WHERE s.token=?",(tok,)).fetchone(); c.close()
         return r
     def is_admin(self): return self.current_admin() is not None
+    def perms_of(self,adm):
+        if not adm: return {}
+        try: d=json.loads(adm.get('perms') or '{}')
+        except Exception: d={}
+        if adm.get('role')=='owner':
+            return {'publish':1,'edit':1,'delete':1,'owndelete':1,'featured':1,'cats':1,'invite':1,'manage':1}
+        return d
+    def can(self,adm,key):
+        return bool(self.perms_of(adm).get(key))
+    def need(self,c,key,adm=None):
+        if adm is None: adm=self.current_admin()
+        if self.can(adm,key): return True
+        c.close(); self.send_json(403,{'error':'Tu cuenta no tiene permiso para esto. Pídele al dueño (primer administrador) que te lo active.'}); return False
     def admin_cookie(self,tok): return f"zaynx_admin={tok}; HttpOnly; Path=/; SameSite=Lax; Max-Age=604800"
     def body_json(self):
         n=int(self.headers.get('Content-Length') or 0)
@@ -219,7 +259,16 @@ class H(BaseHTTPRequestHandler):
                 if not chunk: break
                 self.wfile.write(chunk)
     def serve_img(self,name):
-        f=os.path.join(UPI,os.path.basename(name))
+        fname=os.path.basename(name)
+        try:
+            c=db(); r=c.execute("SELECT cover_data FROM posts WHERE cover=?",(fname,)).fetchone(); c.close()
+            if r and r.get('cover_data'):
+                data=r['cover_data']
+                if isinstance(data,memoryview): data=data.tobytes()
+                ct=mimetypes.guess_type(fname)[0] or 'image/jpeg'
+                self.send_response(200); self.send_header('Content-Type',ct); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data); return
+        except Exception: pass
+        f=os.path.join(UPI,fname)
         if not os.path.isfile(f): return self.send_json(404,{'error':'Imagen no encontrada.'})
         data=open(f,'rb').read(); ct=mimetypes.guess_type(f)[0] or 'application/octet-stream'
         self.send_response(200); self.send_header('Content-Type',ct); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data)
@@ -301,13 +350,15 @@ class H(BaseHTTPRequestHandler):
                     ih=hashlib.sha256(invite.encode()).hexdigest()
                     r=c.execute("SELECT * FROM admin_invites WHERE code_hash=? AND used=0",(ih,)).fetchone()
                     if not r: c.close(); return self.send_json(401,{'error':'Código de invitación inválido o ya usado.'})
-                    c.execute("UPDATE admin_invites SET used=1 WHERE code_hash=?",(ih,)); ok=True
+                    c.execute("UPDATE admin_invites SET used=1, used_by=?, used_at=? WHERE code_hash=?",(u,int(time.time()),ih)); ok=True
                 else:
                     c.close(); return self.send_json(400,{'error':'Para crear otro administrador necesitas un código por correo o un código de invitación.'})
                 if email and c.execute("SELECT 1 AS x FROM admins WHERE email=?",(email,)).fetchone():
                     c.close(); return self.send_json(409,{'error':'Ese correo ya tiene cuenta.'})
             h,salt=hash_pw(pw)
-            c.execute("INSERT INTO admins(username,pw_hash,salt,email,created_at) VALUES(?,?,?,?,?)",(u,h,salt,email,int(time.time()))); c.commit(); c.close()
+            rol='owner' if first else 'admin'
+            prms='{"publish":1,"edit":1,"delete":1,"owndelete":1,"featured":1,"cats":1,"invite":1,"manage":1}' if first else '{"publish":1,"edit":1,"delete":0,"owndelete":1,"featured":0,"cats":0,"invite":0}'
+            c.execute("INSERT INTO admins(username,pw_hash,salt,email,created_at,role,perms) VALUES(?,?,?,?,?,?,?)",(u,h,salt,email,int(time.time()),rol,prms)); c.commit(); c.close()
             return self.send_json(201,{'ok':True})
         if self.command=='POST' and path=='/api/login':
             d=self.body_json(); u=(d.get('username') or d.get('email') or '').strip(); pw=d.get('password') or ''
@@ -323,13 +374,15 @@ class H(BaseHTTPRequestHandler):
             c.close(); return self.send_json(200,{'ok':True},"zaynx_admin=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0")
         if self.command=='GET' and path=='/api/me':
             adm=self.current_admin(); c.close()
-            return self.send_json(200 if adm else 401,{'admin':bool(adm),'username':(adm or {}).get('username','')})
+            return self.send_json(200 if adm else 401,{'admin':bool(adm),'username':(adm or {}).get('username',''),'email':(adm or {}).get('email',''),'role':(adm or {}).get('role',''),'perms':self.perms_of(adm)})
         if not self.is_admin():
             c.close(); return self.send_json(401,{'error':'Solo el administrador puede hacer esto. Inicia sesión en /admin.'})
+        _adm=self.current_admin()
         if self.command=='GET' and path=='/api/admin/posts':
             rows=c.execute("SELECT * FROM posts ORDER BY created_at DESC").fetchall(); c.close()
             return self.send_json(200,{'posts':rows})
         if self.command=='POST' and path=='/api/admin/posts':
+            if not self.need(c,'publish',_adm): return
             n=int(self.headers.get('Content-Length') or 0)
             if n>MAX_FILE+5*1024*1024: self.rfile.read(n); c.close(); return self.send_json(413,{'error':'Archivo demasiado grande.'})
             body=self.rfile.read(n) if n else b''
@@ -339,11 +392,11 @@ class H(BaseHTTPRequestHandler):
             if len(title)<3: c.close(); return self.send_json(400,{'error':'El título es obligatorio.'})
             ext_url=(fields.get('external_url') or '').strip()
             if ext_url and not ext_url.startswith(('http://','https://')): c.close(); return self.send_json(400,{'error':'El enlace externo debe empezar con http:// o https://.'})
-            now=int(time.time()); cover=''; fname=''; fpath=''; fsize=0
+            now=int(time.time()); cover=''; fname=''; fpath=''; fsize=0; cover_bytes=None
             if 'cover' in files:
                 fn,data=files['cover']; ext=fn.rsplit('.',1)[-1].lower() if '.' in fn else ''
                 if ext in IMG_EXT and len(data)<=10*1024*1024:
-                    cover=f"{uuid.uuid4().hex[:12]}.{ext}"; open(os.path.join(UPI,cover),'wb').write(data)
+                    cover=f"{uuid.uuid4().hex[:12]}.{ext}"; open(os.path.join(UPI,cover),'wb').write(data); cover_bytes=data
             if 'file' in files:
                 fn,data=files['file']; ext=fn.rsplit('.',1)[-1].lower() if '.' in fn else ''
                 if ext not in ALLOWED_EXT: c.close(); return self.send_json(400,{'error':f'Extensión no permitida: .{ext}'})
@@ -356,12 +409,16 @@ class H(BaseHTTPRequestHandler):
             cur=c.execute(f"""INSERT INTO posts(title,category,description,version,size,format,platform,cover,file_name,file_path,file_size,featured,status,external_url,uploaded_by,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?){extra}""",
                 (title,(fields.get('category') or 'Otros archivos').strip(),(fields.get('description') or '')[:4000],
                  (fields.get('version') or '')[:60],(fields.get('size') or fmt_size(fsize))[:60],(fields.get('format') or (fname.rsplit('.',1)[-1].upper() if '.' in fname else ''))[:40],
-                 (fields.get('platform') or '')[:80],cover,fname,fpath,fsize,1 if fields.get('featured')=='1' else 0,
+                 (fields.get('platform') or '')[:80],cover,fname,fpath,fsize,1 if self.can(_adm,'featured') and fields.get('featured')=='1' else 0,
                  'draft' if fields.get('status')=='draft' else 'published',ext_url,(adm.get('username') or ''),now,now))
             newid=cur.lastrowid if USE_PG else cur.cur.lastrowid
+            if cover_bytes and newid:
+                try: c.execute("UPDATE posts SET cover_data=? WHERE id=?",(cover_bytes,newid))
+                except Exception: pass
             c.commit(); c.close()
             return self.send_json(201,{'id':newid})
         if self.command in ('PUT','POST') and path.startswith('/api/admin/posts/'):
+            if not self.need(c,'edit',_adm): return
             try: pid=int(path.split('/')[-1])
             except: return self.send_json(400,{'error':'ID inválido.'})
             n=int(self.headers.get('Content-Length') or 0)
@@ -374,11 +431,11 @@ class H(BaseHTTPRequestHandler):
             vals={}
             for k in ['title','category','description','version','size','format','platform','status','external_url']:
                 if k in fields: vals[k]=fields[k]
-            if 'featured' in fields: vals['featured']=1 if fields['featured']=='1' else 0
+            if 'featured' in fields: vals['featured']=1 if self.can(_adm,'featured') and fields['featured']=='1' else 0
             if 'cover' in files:
                 fn,data=files['cover']; ext=fn.rsplit('.',1)[-1].lower() if '.' in fn else ''
                 if ext in IMG_EXT and len(data)<=10*1024*1024:
-                    cover=f"{uuid.uuid4().hex[:12]}.{ext}"; open(os.path.join(UPI,cover),'wb').write(data); vals['cover']=cover
+                    cover=f"{uuid.uuid4().hex[:12]}.{ext}"; open(os.path.join(UPI,cover),'wb').write(data); vals['cover']=cover; vals['cover_data']=data
             if 'file' in files:
                 fn,data=files['file']; ext=fn.rsplit('.',1)[-1].lower() if '.' in fn else ''
                 if ext not in ALLOWED_EXT: c.close(); return self.send_json(400,{'error':f'Extensión no permitida: .{ext}'})
@@ -392,6 +449,12 @@ class H(BaseHTTPRequestHandler):
                 c.execute(f"UPDATE posts SET {sets}, updated_at=? WHERE id=?", list(vals.values())+[int(time.time()),pid])
             c.commit(); c.close(); return self.send_json(200,{'ok':True})
         if self.command=='DELETE' and path.startswith('/api/admin/posts/'):
+            if not self.can(_adm,'delete'):
+                try: _pid=int(path.split('/')[-1])
+                except: _pid=None
+                _row=c.execute("SELECT uploaded_by FROM posts WHERE id=?",(_pid,)).fetchone() if _pid else None
+                if not (self.can(_adm,'owndelete') and _row and _row.get('uploaded_by')==(_adm or {}).get('username')):
+                    if not self.need(c,'delete',_adm): return
             try: pid=int(path.split('/')[-1])
             except: return self.send_json(400,{'error':'ID inválido.'})
             r=c.execute("SELECT file_path,cover FROM posts WHERE id=?",(pid,)).fetchone()
@@ -403,12 +466,14 @@ class H(BaseHTTPRequestHandler):
             c.execute("DELETE FROM downloads WHERE post_id=?",(pid,)); c.execute("DELETE FROM posts WHERE id=?",(pid,)); c.commit(); c.close()
             return self.send_json(200,{'ok':True})
         if self.command=='POST' and path=='/api/admin/invite':
+            if not self.need(c,'invite',_adm): return
             adm=self.current_admin() or {}
             code='ZX-'+secrets.token_hex(4).upper()
             ih=hashlib.sha256(code.encode()).hexdigest()
             c.execute("INSERT INTO admin_invites(code_hash,created_by,created_at) VALUES(?,?,?)",(ih,adm.get('id',0),int(time.time()))); c.commit(); c.close()
             return self.send_json(201,{'code':code})
         if self.command=='POST' and path=='/api/admin/categories':
+            if not self.need(c,'cats',_adm): return
             d=self.body_json(); name=(d.get('name') or '').strip()
             if len(name)<2: c.close(); return self.send_json(400,{'error':'Nombre demasiado corto.'})
             slug=slugify(name)
@@ -418,9 +483,43 @@ class H(BaseHTTPRequestHandler):
                 c.close(); return self.send_json(409,{'error':'Esa categoría ya existe.'})
             c.close(); return self.send_json(201,{'ok':True})
         if self.command=='DELETE' and path.startswith('/api/admin/categories/'):
+            if not self.need(c,'cats',_adm): return
             try: cid=int(path.split('/')[-1])
             except: return self.send_json(400,{'error':'ID inválido.'})
             c.execute("DELETE FROM categories WHERE id=?",(cid,)); c.commit(); c.close()
+            return self.send_json(200,{'ok':True})
+        if self.command=='GET' and path=='/api/admin/admins':
+            if not self.need(c,'manage',_adm): return
+            rows=c.execute("SELECT id,username,email,role,perms,created_at FROM admins ORDER BY created_at ASC").fetchall()
+            out=[]
+            for r in rows:
+                d=dict(r)
+                try: d['perms']=json.loads(d.get('perms') or '{}')
+                except Exception: d['perms']={}
+                if d.get('role')=='owner': d['perms']={'publish':1,'edit':1,'delete':1,'owndelete':1,'featured':1,'cats':1,'invite':1,'manage':1}
+                d['posts']=c.execute("SELECT COUNT(*) AS n FROM posts WHERE uploaded_by=?",(d['username'],)).fetchone()['n']
+                out.append(d)
+            c.close(); return self.send_json(200,{'admins':out})
+        if self.command=='PUT' and path.startswith('/api/admin/admins/'):
+            if not self.need(c,'manage',_adm): return
+            try: aid=int(path.split('/')[-1])
+            except: c.close(); return self.send_json(400,{'error':'ID inválido.'})
+            target=c.execute("SELECT * FROM admins WHERE id=?",(aid,)).fetchone()
+            if not target: c.close(); return self.send_json(404,{'error':'Administrador no encontrado.'})
+            if target.get('role')=='owner': c.close(); return self.send_json(400,{'error':'La cuenta del dueño no se puede modificar.'})
+            d=self.body_json(); newp=d.get('perms') or {}
+            clean={k:(1 if newp.get(k) else 0) for k in ['publish','edit','delete','cats','invite']}
+            c.execute("UPDATE admins SET perms=? WHERE id=?",(json.dumps(clean),aid)); c.commit(); c.close()
+            return self.send_json(200,{'ok':True})
+        if self.command=='DELETE' and path.startswith('/api/admin/admins/'):
+            if not self.need(c,'manage',_adm): return
+            try: aid=int(path.split('/')[-1])
+            except: c.close(); return self.send_json(400,{'error':'ID inválido.'})
+            target=c.execute("SELECT * FROM admins WHERE id=?",(aid,)).fetchone()
+            if not target: c.close(); return self.send_json(404,{'error':'Administrador no encontrado.'})
+            if target.get('role')=='owner': c.close(); return self.send_json(400,{'error':'No puedes borrar la cuenta del dueño.'})
+            c.execute("DELETE FROM sessions WHERE admin_id=?",(aid,))
+            c.execute("DELETE FROM admins WHERE id=?",(aid,)); c.commit(); c.close()
             return self.send_json(200,{'ok':True})
         c.close(); return self.send_json(404,{'error':'Ruta no encontrada.'})
 
