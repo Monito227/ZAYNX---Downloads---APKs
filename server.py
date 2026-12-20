@@ -20,12 +20,45 @@ DEFAULT_CATS=["Aplicaciones Android","Juegos Android","Juegos de PC","Programas 
 
 USE_PG = bool(DATABASE_URL)
 _pg=None
+def clean_db_url(u):
+    # Neon URLs sometimes get pasted malformed, e.g. channel_binding=requiredcir41.../zaynx_db
+    # Fix: keep only a valid channel_binding value and, if the db name got glued to it, rescue it.
+    try:
+        from urllib.parse import urlparse, parse_qsl, urlencode, urlunparse
+        if not u or 'channel_binding=' not in u:
+            return u
+        valid=('disable','prefer','require')
+        m=re.search(r'channel_binding=([^&\s]+)', u)
+        if m:
+            v=m.group(1)
+            good=None; db=None
+            for cand in valid:
+                if v.startswith(cand):
+                    good=cand
+                    rest=v[len(cand):]
+                    if '/' in rest:
+                        db=rest.split('/',1)[1].split('?')[0].split('&')[0]
+                    break
+            if good:
+                u=u[:m.start()]+'channel_binding='+good+u[m.end():]
+                # if db was rescued and path is empty/root, set path to /db
+                if db:
+                    parsed=urlparse(u)
+                    if parsed.path in ('','/'):
+                        u=urlunparse(parsed._replace(path='/'+db))
+        return u
+    except Exception:
+        return u
+
 def pg_conn():
     global _pg
     if _pg is None:
         import psycopg
         from psycopg.rows import dict_row
-        _pg=psycopg.connect(DATABASE_URL, autocommit=True, row_factory=dict_row)
+        # Neon (y otros Postgres modernos) exigen SSL y traen parametros en la URL
+        # como ?sslmode=require&channel_binding=require. psycopg3 los acepta.
+        # Si la conexion global murio, se reconecta abajo en DB.__init__.
+        _pg=psycopg.connect(clean_db_url(DATABASE_URL), autocommit=True, row_factory=dict_row, connect_timeout=20)
     return _pg
 
 class CursorWrap:
@@ -53,9 +86,17 @@ class CursorWrap:
 
 class DB:
     def __init__(self):
+        global _pg
         self.pg=USE_PG
         if self.pg:
-            self.conn=pg_conn()
+            try:
+                self.conn=pg_conn()
+                # Si era una conexion vieja/cerrada, psycopg la detecta aqui
+                if self.conn.closed:
+                    raise Exception("conexion cerrada")
+            except Exception:
+                _pg=None
+                self.conn=pg_conn()
             self.cur=self.conn.cursor()
         else:
             self.conn=sqlite3.connect(os.environ.get("APP_DB","zaynx.db"))
