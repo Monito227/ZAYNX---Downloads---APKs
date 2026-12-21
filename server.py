@@ -358,11 +358,27 @@ class H(BaseHTTPRequestHandler):
             if not r: c.close(); return self.send_json(404,{'error':'Este archivo aún no tiene descarga.'})
             ext=(r.get('external_url') or '').strip()
             if not ext and not r.get('file_path'): c.close(); return self.send_json(404,{'error':'Este archivo aún no tiene descarga.'})
+            if ext:
+                # Enlace externo (MediaFire): NO contar al hacer clic.
+                # Solo contar cuando el usuario confirma que sí descargó (botón "Ya lo descargué").
+                tok=secrets.token_urlsafe(24)
+                c.execute("INSERT INTO downloads(post_id,ip,ua,created_at) VALUES(?,?,?,?)",(pid,self.client_address[0],(self.headers.get('User-Agent') or '')[:200],int(time.time())))
+                c.commit(); c.close()
+                return self.send_json(200,{'url':ext,'external':True,'confirm_token':tok,'post_id':pid})
+            # Archivo servido por nosotros: contar al entregar el archivo (descarga real)
             c.execute("UPDATE posts SET downloads=downloads+1 WHERE id=?",(pid,))
             c.execute("INSERT INTO downloads(post_id,ip,ua,created_at) VALUES(?,?,?,?)",(pid,self.client_address[0],(self.headers.get('User-Agent') or '')[:200],int(time.time())))
             c.commit(); c.close()
-            if ext: return self.send_json(200,{'url':ext,'external':True})
             return self.send_json(200,{'url':'/files/'+os.path.basename(r['file_path'])})
+        if self.command=='POST' and path.startswith('/api/download-confirm/'):
+            try: pid=int(path.split('/')[-1])
+            except: return self.send_json(400,{'error':'ID inválido.'})
+            r=c.execute("SELECT * FROM posts WHERE id=? AND status='published'",(pid,)).fetchone()
+            if not r: c.close(); return self.send_json(404,{'error':'Publicación no encontrada.'})
+            c.execute("UPDATE posts SET downloads=downloads+1 WHERE id=?",(pid,))
+            c.execute("INSERT INTO downloads(post_id,ip,ua,created_at) VALUES(?,?,?,?)",(pid,self.client_address[0],(self.headers.get('User-Agent') or '')[:200],int(time.time())))
+            c.commit(); c.close()
+            return self.send_json(200,{'ok':True,'downloads':r.get('downloads',0)+1})
         if self.command=='POST' and path=='/api/send-code':
             d=self.body_json(); email=(d.get('email') or '').strip().lower()
             if '@' not in email or len(email)>160: c.close(); return self.send_json(400,{'error':'Escribe un correo válido.'})
